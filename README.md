@@ -31,6 +31,21 @@ gcc -O3 -mavx2 -mbmi2 -mfma -ffp-contract=off -fopenmp top20.c -lm -lpsapi -o to
 
 Verified on Windows 2C/4T: 20/20 miracles complete, RC=0.
 
+## Verified here (Windows 10, MinGW gcc 15.2, 2C/4T)
+
+Built with the command above and ran: `20/20 MIRACLES COMPLETE IN 7.52 s |
+PEAK OS RAM VmHWM = 105.9 MiB | EXIT RC = 0`. The quantum lines are:
+
+```
+[#15] 20-Qubit (2^20 = 1M states) Compressed Hadamard Circuit : 1.5 KiB RAM vs 8 MiB | Norm=1.000000
+[#10] RoPE KV-Cache Hoelder Pruning (32K ctx, D=64)           : Pruned=98.44% (8/512 kept) | Recall=8/8
+```
+
+So the "1.5 KiB vs 8 MiB, unit norm" claim is reproduced. The README's Grover
+line ("15-qubit Grover with Hölder pruning: 99.6% states pruned, |21845> found")
+is **not** produced by this binary: `top20.c` contains no Grover code. Treat
+that line as unverified.
+
 ## License
 
 MIT.
