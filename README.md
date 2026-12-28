@@ -64,7 +64,19 @@ Measured (WSL Ubuntu `gcc 13.3 -O3 -march=native -Werror`, also ASAN/UBSAN clean
 | Dinkelbach Pareto (`c_T=0.5`) | **0.517** | 9.39 | **18.15×** | 9 / 1,024 | YES (`T=2`) |
 | Real Clifford+T BFS (`512×512`) | 8.281 | 8.99 | 1.09× | 1,014 / 1,024 | YES (`fid=1.0, T=3`) |
 
-*Honest note:* On the 512-gate BFS Clifford+T library, metric pruning just begins (`10/1,024` blocks pruned, `1.09×`); deeper/tighter coset buckets are required for large pruning speedups on discrete Clifford+T sets.
+*Honest note:* On the 512-gate BFS Clifford+T library, metric pruning just begins (`10/1,024` blocks pruned, `1.09×`).
+
+### Deeper T-Count Stratified Compiler (`su4_clifford_compiler.c`)
+
+Grows the real 2-qubit Clifford+T BFS library to **`1,024` unique gates modulo $\mathbb{Z}_4$** (`1,048,576` composed circuits, built in `14.8 ms`, `max T=3`), stratifies blocks by exact `T`-count before leader clustering, and runs exact Dinkelbach Pareto sweeps:
+
+| `c_T` (`1024²` = 1.05M circuits) | MITM (ms) | BF (ms) | Ratio | Blocks Opened | Exact? |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `0.5` | 44.46 | 37.32 | 0.84× | **4,978 / 12,288 (40.5%)** | YES (`fid=0.8536, T=0`) |
+| `2.0` | 43.62 | 36.45 | 0.84× | **4,978 / 12,288 (40.5%)** | YES (`fid=0.8536, T=0`) |
+| `8.0` | 133.84 | 37.81 | 0.28× | 7,666 / 12,288 (62.4%) | YES (`fid=0.8536, T=0`) |
+
+Stratification cuts **59.5% of block-pairs** on real discrete Clifford+T gates; however, because `avg_r = 2.56` across 3 Dinkelbach iterations, wall-clock stays below brute force (`0.28×–0.84×`) — closing this gap requires explicit quotienting by the 2-qubit Clifford group ($|C_2| = 11{,}520$) so intra-bucket radii shrink well below `1`.
 
 ## License
 
