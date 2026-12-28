@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  c99-sanitizers:
+    name: ${{ matrix.cc }} (ASAN/UBSAN + -O3)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build & verify all 4 compilers (ASAN/UBSAN)
+        run: |
+          ${{ matrix.cc }} -O2 -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined su4_mitm_compiler.c -o /tmp/su4_mitm -lm
+          /tmp/su4_mitm
+          ${{ matrix.cc }} -O2 -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined su4_clifford_compiler.c -o /tmp/su4_cliff -lm
+          /tmp/su4_cliff
+          ${{ matrix.cc }} -O2 -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined subgroup_saturation_cert.c -o /tmp/sg_cert -lm
+          /tmp/sg_cert
+
+      - name: Build & verify all 4 compilers (-O3 -Werror)
+        run: |
+          ${{ matrix.cc }} -O3 -std=gnu11 -Wall -Wextra -Werror su4_mitm_compiler.c -o /tmp/su4_mitm_o3 -lm
+          /tmp/su4_mitm_o3
+          ${{ matrix.cc }} -O3 -std=gnu11 -Wall -Wextra -Werror su4_clifford_compiler.c -o /tmp/su4_cliff_o3 -lm
+          /tmp/su4_cliff_o3
+          ${{ matrix.cc }} -O3 -std=gnu11 -Wall -Wextra -Werror su4_c2_quotient.c -o /tmp/su4_c2_o3 -lm
+          /tmp/su4_c2_o3
+          ${{ matrix.cc }} -O3 -std=gnu11 -Wall -Wextra -Werror subgroup_saturation_cert.c -o /tmp/sg_cert_o3 -lm
+          /tmp/sg_cert_o3
