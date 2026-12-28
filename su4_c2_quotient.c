@@ -57,7 +57,6 @@ static inline c64_t c_sub(c64_t a, c64_t b) { return (c64_t){a.re - b.re, a.im -
 static inline c64_t c_mul(c64_t a, c64_t b) {
     return (c64_t){a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
 }
-static inline c64_t c_conj(c64_t a) { return (c64_t){a.re, -a.im}; }
 static inline double c_abs(c64_t a) { return hypot(a.re, a.im); }
 
 static su4_t su4_id(void) {
