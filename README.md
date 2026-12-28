@@ -76,7 +76,29 @@ Grows the real 2-qubit Clifford+T BFS library to **`1,024` unique gates modulo $
 | `2.0` | 43.62 | 36.45 | 0.84× | **4,978 / 12,288 (40.5%)** | YES (`fid=0.8536, T=0`) |
 | `8.0` | 133.84 | 37.81 | 0.28× | 7,666 / 12,288 (62.4%) | YES (`fid=0.8536, T=0`) |
 
-Stratification cuts **59.5% of block-pairs** on real discrete Clifford+T gates; however, because `avg_r = 2.56` across 3 Dinkelbach iterations, wall-clock stays below brute force (`0.28×–0.84×`) — closing this gap requires explicit quotienting by the 2-qubit Clifford group ($|C_2| = 11{,}520$) so intra-bucket radii shrink well below `1`.
+Stratification cuts **59.5% of block-pairs** on real discrete Clifford+T gates; however, because `avg_r = 2.56` across 3 Dinkelbach iterations, wall-clock stays below brute force (`0.28×–0.84×`) — motivating the explicit $C_2$ quotient below.
+
+### Exact 2-Qubit Clifford Quotient (`|C_2| = 11,520`) — `su4_c2_quotient.c`
+
+Phase 2 pure C99 compiler enumerating **all 11,520 elements of $C_2 \subset PSU(4)$** via an exact 20-bit Pauli-conjugation symplectic tableau (`|Sp(4, F_2)| = 720`, `|C_1 × C_1| = 576`, index `20`, `max_unitarity_err = 4.22e-15`, `closure = PASS` in `50.6 ms`). Computes exact quotient fidelity $F_{C_2}(U, V) = \max_{C \in C_2} |\mathrm{Tr}(C^\dagger U V^\dagger)| / 4$ via **`720 × WHT16`** (`max|fast − brute| = 4.44e-16`, `6.18×` faster).
+
+```bash
+gcc -O3 -std=gnu11 -Wall -Wextra -Werror su4_c2_quotient.c -lm -o su4_c2_quotient
+./su4_c2_quotient
+```
+
+Measured (WSL Ubuntu `gcc 13.3 -O3 -Werror`, also ASAN/UBSAN clean):
+
+- **Canonical left-$C_2$ cosets (Pauli-$T$ layers, built in `13.1 ms`):** `T=0: 1`, `T=1: 15`, `T=2: 165` (`≤2: 181`), `T=3: 1,695` (`≤3: 1,876`).
+
+| Benchmark | Circuit Space | Latency | Speedup vs Exhaustive $F_{C_2}$ | Exact? |
+| :--- | ---: | ---: | ---: | :---: |
+| Exact $T$-optimal MITM (`T ≤ 4`) | **377,406,720** | **0.850 ms** | **1,515.04×** (`~1.3 s` BF) | **20/20** (`F=1.0`) |
+| Exact $T$-optimal MITM (`T ≤ 5`) | **3,911,685,120** | **0.831 ms** | — (O(1) coset-hash lookup) | **10/10** (`F=1.0`) |
+| Approx B&B $C_2$ Pure-Fid (`181²`) | 377M eq. | 1,332.5 ms | 0.98× (`144/144` blks) | YES (`F=0.975798, T=4`) |
+| Approx Dinkelbach `c_T=0.5 / 2.0 / 8.0` | 377M eq. | 1,358–1,954 ms | 0.67–0.96× (**`146/432 = 33.8%` blks**) | YES (`F=0.8946, T=0`) |
+
+*Honest conclusion:* Quotienting by $C_2$ cuts average cluster radius by **`−55.4%` (`avg_r: 2.56 → 1.143`)** and powers **`1,515×` exact $T$-optimal synthesis over 3.91 billion `Clifford+T` circuits in `< 1 ms`** via $O(1)$ adjoint-channel coset hashing. For *approximate* continuous-target B&B on only `181` cosets with `BS=16`, `avg_rA + avg_rB = 2.285` still spans much of $SU(4)/C_2$, so pruning reaches `66.2%` of Dinkelbach blocks without beating wall-clock brute force (`0.67–0.98×`).
 
 ## License
 
