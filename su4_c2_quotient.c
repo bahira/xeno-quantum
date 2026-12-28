@@ -53,7 +53,6 @@ static double rng_gauss(void) {
     return sqrt(-2.0 * log(u1)) * cos(2.0 * M_PI * u2);
 }
 
-static inline c64_t c_add(c64_t a, c64_t b) { return (c64_t){a.re + b.re, a.im + b.im}; }
 static inline c64_t c_sub(c64_t a, c64_t b) { return (c64_t){a.re - b.re, a.im - b.im}; }
 static inline c64_t c_mul(c64_t a, c64_t b) {
     return (c64_t){a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
@@ -66,14 +65,6 @@ static su4_t su4_id(void) {
     memset(&M, 0, sizeof(M));
     for (int i = 0; i < 4; i++) M.m[i * 4 + i].re = 1.0;
     return M;
-}
-
-static inline su4_t su4_dag(const su4_t *A) {
-    su4_t D;
-    for (int r = 0; r < 4; r++)
-        for (int c = 0; c < 4; c++)
-            D.m[r * 4 + c] = c_conj(A->m[c * 4 + r]);
-    return D;
 }
 
 static inline su4_t su4_mul(const su4_t *A, const su4_t *B) {
