@@ -100,6 +100,17 @@ Measured (WSL Ubuntu `gcc 13.3 -O3 -Werror`, also ASAN/UBSAN clean):
 
 *Honest conclusion:* Quotienting by $C_2$ cuts average cluster radius by **`−55.4%` (`avg_r: 2.56 → 1.143`)** and powers **`1,515×` exact $T$-optimal synthesis over 3.91 billion `Clifford+T` circuits in `< 1 ms`** via $O(1)$ adjoint-channel coset hashing. For *approximate* continuous-target B&B on only `181` cosets with `BS=16`, `avg_rA + avg_rB = 2.285` still spans much of $SU(4)/C_2$, so pruning reaches `66.2%` of Dinkelbach blocks without beating wall-clock brute force (`0.67–0.98×`).
 
+### Finite Subgroup Saturation Certificate (`subgroup_saturation_cert.c`)
+
+Computes level-by-level subgroup growth and exact quotient residual $\log_2(|C_2| / |\langle S \rangle_m|)$ inside `|C_2| = 11,520`, stopping cleanly at $|\langle S \rangle_{m+1}| = |\langle S \rangle_m|$ (ASAN/UBSAN + `-O3 -Werror` clean):
+
+| Candidate Gate Set | Final Order | Sat. Depth | Residual (bits) | Certificate |
+| :--- | ---: | ---: | ---: | :---: |
+| `{H0, H1, S0, S1}` | 576 | 12 | `4.3219` | `INCOMPLETE` |
+| `{H0, H1, S0, S1, SWAP}` | 1,152 | 13 | `3.3219` | `INCOMPLETE` |
+| `{X0, Z0, X1, Z1, CNOT}` | 32 | 4 | `8.4919` | `INCOMPLETE` |
+| `{H0, H1, S0, S1, CNOT}` | **11,520** | 13 | **`0.0000`** | **`CERTIFIED_COMPLETE`** |
+
 ## License
 
 MIT.
